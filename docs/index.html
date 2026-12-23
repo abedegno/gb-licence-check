@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>GB driver number · Check letter calculator</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+<header><strong><span>GB</span> Driver number lab</strong><a href="https://github.com/abedegno/gb-licence-check">Source on GitHub ↗</a></header>
+<main>
+<section>
+<small>INDEPENDENT RESEARCH &nbsp; / &nbsp; GREAT BRITAIN</small>
+<h1>Check letter<br>calculator</h1>
+<p>Explore the two letters at the end of a GB driving licence number. Check a number or generate a candidate from example details.</p>
+<div class="diagram" aria-hidden="true"><b>EXAMP</b><b>002290</b><b>QZ</b><b>9</b><b>GF</b></div>
+<p class="caption">Example with the check letters highlighted</p>
+</section>
+<article>
+<nav aria-label="Calculator mode"><button aria-pressed="true" id="lookup">Check number</button><button aria-pressed="false" id="make">Generate</button></nav>
+<form autocomplete="off" id="calculator">
+<div id="lookupFields">
+<label for="number">Driving licence number</label>
+<input id="number" required spellcheck="false" autocapitalize="characters" placeholder="EXAMP002290QZ9GF" aria-describedby="hint">
+<p id="hint">Use the 16 characters in field 5. Leave off the separate issue number.</p>
+</div>
+<fieldset id="makeFields" hidden disabled>
+<div class="pair"><label>Surname<input required id="surname" placeholder="Example"></label>
+<label>Initials<input required id="initials" maxlength="2" placeholder="QZ"></label></div>
+<label>Date of birth<input id="birth" type="date" required></label>
+<div class="pair"><label>Month encoding<select id="offset"><option value="0">Male (+0)</option><option value="50">Female (+50)</option></select></label>
+<label>Discriminator<select id="digit"><option>9</option><option>8</option><option>7</option><option>6</option><option>5</option><option>4</option><option>3</option><option>2</option></select></label></div>
+<p>Use the first and first middle initials, or one initial if there’s no middle name. Only the default digit 9 has been verified against samples.</p>
+</fieldset>
+<div class="actions"><button id="submit">Check letters →</button><button type="reset">Clear</button></div>
+<output aria-live="polite"></output>
+</form>
+<noscript>Enable JavaScript to run this calculator.</noscript>
+<aside><strong>Calculated in this browser</strong><br>The calculator never sends or saves your entries. Use fictional details for experiments.</aside>
+</article>
+</main>
+<footer><strong>What a match means</strong><p>The number agrees with a reconstructed checksum. This tool cannot confirm issuance, identity, driving entitlement or current licence status. It is independent of DVLA and excludes Northern Ireland.</p></footer>
+</html>

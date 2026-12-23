@@ -1,0 +1,11 @@
+{
+  "name": "gb-licence-check",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test test.mjs",
+    "example": "npm run build && node docs/example.js"
+  },
+  "devDependencies": { "typescript": "5.9.3" }
+}
