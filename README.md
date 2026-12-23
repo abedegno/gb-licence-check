@@ -39,15 +39,26 @@ Take five surname letters, padding with 9. Put the two-digit month and day betwe
 3. Take the least nonnegative residue of the negative sum modulo 523.
 4. Divide by 23. Map the remainder first, then the quotient, using zero-based indices into `ABCDEFGHJKLMNPRSTUVWXYZ`.
 
-In the example above, 121 divided by 23 gives 5 with a remainder of 6. Counting from zero, 6 is G and 5 is F, giving `GF`.
+### Worked example
+
+For `EXAMP002290QZ9`, the weighted sum is 26,552. The next multiple of 523 is 26,673, so the check value is 121. Dividing 121 by 23 gives a quotient of 5 and a remainder of 6. Counting from zero in the alphabet above, 6 gives G and 5 gives F. The remainder comes first, so the check letters are `GF`.
+
+```text
+Weighted total       26,552
+Check value (GF)    +   121
+                     ------
+                     26,673 = 51 × 523
+```
 
 ## Why I like the design
 
-What struck me was the choice of 523. With 23 letters to choose from, there are 23 × 23 = 529 possible pairs. Pick the largest prime that fits and you get 523, leaving just six pairs unused.
+What struck me was the choice of 523. With 23 letters to choose from, there are 23 × 23 = 529 possible pairs. Pick the largest prime that fits and you get 523. That uses 98.87% of the available pairs, leaving just six unused.
 
 The weights are a neat way of catching the sort of transcription error that got me interested in checksums in the first place. Swap two characters and a simple sum stays the same. With weights running from 15 down to 2, swapping two adjacent characters changes the total by the difference between their EBCDIC values. Swap them five places apart and the change is five times as much.
 
 That's where the prime comes in. Neither the distance between two positions nor the difference between two distinct character values can be a multiple of 523. Since 523 is prime, their product can't be either. So the calculation catches every swap of two different characters in the first 14 positions, however far apart they are.
+
+The same argument explains why you can recover one illegible character. If you know which of the first 14 positions is missing and everything else is correct, including both check letters, only one character can fit. Changing that character alone always changes the remainder.
 
 ### Why count down?
 
@@ -69,7 +80,9 @@ total += sum;
 
 The first byte contributes to all 14 running sums, the second to 13 and the last to just one. Adding `sum` once more gives every byte one extra turn, bringing the weights to 15, 14, …, 2.
 
-That leaves weight 1 for the two check letters taken together as a single number. Add that number to `total` and the result should divide exactly by 523.
+Both accumulators fit comfortably in signed 16-bit integers. The largest EBCDIC value we use is 249 (the digit `9`), and the weights add up to 119. Even if all 14 characters were nines, `total` would only reach 249 × 119 = 29,631, well below the limit of 32,767.
+
+The two check letters, taken together as a single number, have weight 1. Add that number to `total` and the result should divide exactly by 523.
 
 Reading the bytes from right to left would give ascending weights with the same two accumulators. I don't know whether the Swansea programmers used this trick or why they chose to count down.
 
