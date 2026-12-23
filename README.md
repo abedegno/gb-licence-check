@@ -2,9 +2,17 @@
 
 [Open the calculator](https://abedegno.github.io/gb-licence-check/)
 
-A small TypeScript implementation of a reconstructed Great Britain driver number checksum. The browser calculator works locally with no analytics, storage or API calls. Use fictional details for examples. Please keep personal identifiers out of issues and pull requests.
+This TypeScript calculator works out the last two letters of a GB driving licence number. It runs in your browser without saving or sending your details. Please use fictional examples in issues and pull requests.
 
-**A match only means the two letters agree with this model.** A candidate can pass without ever having been issued. This project is independent of DVLA. It cannot establish identity, entitlement, issue or expiry status. Northern Ireland uses a different numbering system.
+A checksum match tells you whether the letters agree with the calculation. It cannot confirm whether DVLA issued the number. Northern Ireland uses a different numbering system.
+
+## How I worked it out
+
+I first got interested in checksum algorithms about 13 years ago whilst looking into ways to reduce transcription errors in bus identifiers. That got me wondering how DVLA calculated the two letters at the end of a driving licence number. What particularly intrigued me was that the algorithm seemed to be a closely guarded secret.
+
+I collected examples from social media, mostly from people posting about passing their theory or practical driving test. Once I had enough examples, I was able to reverse engineer the calculation quite quickly by steering AI towards algorithms a programmer might have used on a 1970s mainframe.
+
+One clue was that numbers ending in the same pair of letters gave the same remainder when I divided the weighted sum by 523. When just the first letter matched, the remainders often differed by a multiple of 23. That suggested the two letters represented a single number in base 23, with the least significant digit first.
 
 ## Try it
 
@@ -31,17 +39,17 @@ Take five surname letters, padding with 9. Put the two-digit month and day betwe
 3. Take the least nonnegative residue of the negative sum modulo 523.
 4. Divide by 23. Map the remainder first, then the quotient, using zero-based indices into `ABCDEFGHJKLMNPRSTUVWXYZ`.
 
-The synthetic example gives residue 121, so the indices are 6 and 5. The largest prime below 23 squared is 523. That fits the available space well. The designers’ reasoning remains unknown.
+In the example above, 121 divided by 23 gives 5 with a remainder of 6. Counting from zero, 6 is G and 5 is F, giving `GF`.
+
+Two letters from a 23-letter alphabet give 529 possible pairs. The largest prime below 529 is 523, which may explain the choice of modulus.
 
 ## Evidence and open questions
 
-The investigation began with an interest in bus check digits. A useful clue was that repeated pairs of check letters corresponded to equal remainders of a single weighted total. Repeated first letters then suggested a base of 23.
+The calculation reproduced both letters in all 60 examples after I corrected two transcription errors. One digit in a blurred photograph is still difficult to read. I've kept the original numbers private and used fictional examples in the automated tests.
 
-The model matches both letters on 60 distinct research transcriptions, including two corrected readings and one uncertain photo reading. The alternative reading gives 59 matches. This was a retrospective investigation. Private records are excluded from this repository. The tests use synthetic data and check the implementation independently of that sample count.
+All 60 numbers had a 9 in position 14, the discriminator. I therefore couldn't tell whether the original routine multiplied that digit by 2 or simply added a constant. The calculator assumes the weights continue down to 2 and defaults to 9 for the discriminator. None of the examples gave a remainder of zero, so I couldn't check how DVLA handles that case.
 
-Every sample had discriminator 9. Its contribution is therefore indistinguishable from a constant offset. Weight 2 for other digits is an extrapolation. No sample tested a zero residue. The calculator cannot determine which discriminator was assigned. It assumes 9 unless specified.
-
-This is an empirical reconstruction. The original source code and design specification have yet to be located. [Hansard](https://hansard.parliament.uk/Commons/1973-03-21/debates/ceabc242-402d-4781-8981-845acc8b9951/ProvisionalDrivingLicences) dates the Swansea launch to March 1973. [Gareth Bunn’s oral history](https://archivesit.org.uk/wp-content/uploads/2019/05/Gareth-Bunn-Full-Interview-Transcript.pdf#page=9) describes the System 4 installation. Neither establishes the exact routine used at launch.
+[Hansard](https://hansard.parliament.uk/Commons/1973-03-21/debates/ceabc242-402d-4781-8981-845acc8b9951/ProvisionalDrivingLicences) dates the Swansea launch to March 1973. [Gareth Bunn’s oral history](https://archivesit.org.uk/wp-content/uploads/2019/05/Gareth-Bunn-Full-Interview-Transcript.pdf#page=9) describes the ICL System 4 installation. I haven't found the original source code or specification to confirm exactly how the routine worked in 1973.
 
 ## Publishing
 
