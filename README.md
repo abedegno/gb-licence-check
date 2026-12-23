@@ -49,7 +49,29 @@ The weights are a neat way of catching the sort of transcription error that got 
 
 That's where the prime comes in. Neither the distance between two positions nor the difference between two distinct character values can be a multiple of 523. Since 523 is prime, their product can't be either. So the calculation catches every swap of two different characters in the first 14 positions, however far apart they are.
 
-There's a nice explanation for stopping at 2 as well. Treat the two check letters as a single number with weight 1 and the whole sequence runs from 15 down to 1. For a matching number, the total divides exactly by 523.
+### Why count down?
+
+Counting up from 2 to 15 would catch the same single-character errors and transpositions. What I like about counting down is that you can read the number from left to right and calculate the weighted total with just two accumulators. You don't need multiplication or a table of weights.
+
+Here `values` contains the 14 EBCDIC byte values in the order they appear on the licence.
+
+```ts
+let sum = 0;
+let total = 0;
+
+for (const value of values) {
+  sum += value;
+  total += sum;
+}
+
+total += sum;
+```
+
+The first byte contributes to all 14 running sums, the second to 13 and the last to just one. Adding `sum` once more gives every byte one extra turn, bringing the weights to 15, 14, …, 2.
+
+That leaves weight 1 for the two check letters taken together as a single number. Add that number to `total` and the result should divide exactly by 523.
+
+Reading the bytes from right to left would give ascending weights with the same two accumulators. I don't know whether the Swansea programmers used this trick or why they chose to count down.
 
 ## Evidence and open questions
 
