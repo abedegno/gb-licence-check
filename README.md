@@ -41,7 +41,15 @@ Take five surname letters, padding with 9. Put the two-digit month and day betwe
 
 In the example above, 121 divided by 23 gives 5 with a remainder of 6. Counting from zero, 6 is G and 5 is F, giving `GF`.
 
-Two letters from a 23-letter alphabet give 529 possible pairs. The largest prime below 529 is 523, which may explain the choice of modulus.
+## Why I like the design
+
+What struck me was the choice of 523. With 23 letters to choose from, there are 23 × 23 = 529 possible pairs. Pick the largest prime that fits and you get 523, leaving just six pairs unused.
+
+The weights are a neat way of catching the sort of transcription error that got me interested in checksums in the first place. Swap two characters and a simple sum stays the same. With weights running from 15 down to 2, swapping two adjacent characters changes the total by the difference between their EBCDIC values. Swap them five places apart and the change is five times as much.
+
+That's where the prime comes in. Neither the distance between two positions nor the difference between two distinct character values can be a multiple of 523. Since 523 is prime, their product can't be either. So the calculation catches every swap of two different characters in the first 14 positions, however far apart they are.
+
+There's a nice explanation for stopping at 2 as well. Treat the two check letters as a single number with weight 1 and the whole sequence runs from 15 down to 1. For a matching number, the total divides exactly by 523.
 
 ## Evidence and open questions
 
