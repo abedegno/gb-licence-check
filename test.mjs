@@ -58,3 +58,74 @@ test('emulator agrees with calculator for all 523 residues',()=>{
   }
   assert.equal(seen.size,523);
 });
+
+// Hand-encoded independently of the program builder. Page references are to
+// RCA 70-35-601 (March 1966), printed pagination. See VERIFICATION.md.
+function instruction(...bytes) {
+  const cpu = new Machine('00000000000000');
+  cpu.memory.set(bytes);
+  cpu.cc = 2;
+  return cpu;
+}
+
+test('LR, AR, SR preserve or update condition codes and wrap signed words (111, 118, 121)', () => {
+  const cpu = instruction(0x18, 0x12, 0x1a, 0x13, 0x1b, 0x13, 0x1b, 0x12, 0x1b, 0x13);
+  cpu.regs[2] = 0x7fffffff;
+  cpu.regs[3] = 1;
+  cpu.cc = 1;
+  for (const [word, cc] of [[2147483647,1],[-2147483648,3],[2147483647,3],[0,0],[-1,1]]) {
+    cpu.step();
+    assert.deepEqual([cpu.regs[1], cpu.cc], [word, cc]);
+  }
+  assert.equal(cpu.pc, 10);
+});
+
+test('DR uses a signed double word and truncates towards zero (128)', () => {
+  const cpu = instruction(0x1d, 0x46);
+  cpu.regs.set([-1, -17, 5], 4);
+  cpu.step();
+  assert.deepEqual([...cpu.regs.slice(4, 7)], [-2, -3, 5]);
+  assert.equal(cpu.cc, 2);
+  for (const [pair, high, divisor] of [[0x46,1,1],[0x46,0,0],[0x36,0,1]]) {
+    const bad = instruction(0x1d, pair);
+    bad.regs[4] = high;
+    bad.regs[6] = divisor;
+    assert.throws(() => bad.step(), /Invalid register pair|Quotient overflow/);
+  }
+});
+
+test('IC and STC transfer only the low byte, LA wraps at 24 bits (162–164)', () => {
+  const cpu = instruction(0x43,0x12,0x31,0x23, 0x42,0x10,0x01,0x50, 0x41,0x42,0x30,0x01);
+  cpu.regs.set([100, 0x12345678, 2, 16]);
+  cpu.memory[0x135] = 0xc1;
+  cpu.step();
+  assert.equal(cpu.regs[1], 0x123456c1);
+  cpu.step();
+  assert.equal(cpu.memory[0x150], 0xc1);
+  cpu.regs[3] = 0xffffff;
+  cpu.step();
+  assert.deepEqual([cpu.regs[4], cpu.pc, cpu.cc], [2,12,2]);
+});
+
+test('BCT decrements before testing and never reads an unused target (180)', () => {
+  for (const [count, next] of [[0,32],[1,4],[2,32]]) {
+    const cpu = instruction(0x46,0x20,0x00,0x20);
+    cpu.regs[2] = count;
+    cpu.step();
+    assert.deepEqual([cpu.regs[2],cpu.pc,cpu.cc], [count-1,next,2]);
+  }
+  const cpu = instruction(0x46,0x20,0x30,0x00);
+  cpu.regs[2] = 1;
+  cpu.regs[3] = 0x1000;
+  cpu.step();
+  assert.equal(cpu.pc, 4);
+});
+
+test('an out-of-range branch target fails on the following instruction fetch', () => {
+  const cpu = instruction(0x46,0x20,0x30,0x00);
+  cpu.regs[2] = 2;
+  cpu.regs[3] = 0x1000;
+  cpu.step();
+  assert.equal(cpu.pc, 0x1000);
+  assert.throws(() => cpu.step(), /Unmapped instruction/);
+});

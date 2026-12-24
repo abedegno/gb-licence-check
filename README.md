@@ -104,6 +104,8 @@ I wrote a new routine for this demonstration. The [Computer Conservation Society
 
 The [TypeScript emulator](src/machine.ts) loads the program into 4 KiB of memory, fetches and decodes instructions and operates on 16 registers. It implements the eight instructions used here. Execution stops at the end of the routine. It omits the operating system, peripherals, interrupts and hardware timings. The tests compare the emulated output with the TypeScript calculator across all 523 check values.
 
+[Instruction checks and manual references](VERIFICATION.md)
+
 ## Publishing
 
 GitHub Pages serves the committed docs directory on main. Run `npm run build` after editing TypeScript and commit the generated JavaScript alongside its source.
