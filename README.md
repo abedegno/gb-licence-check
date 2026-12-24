@@ -94,6 +94,16 @@ All 60 numbers had a 9 in position 14, the discriminator. I therefore couldn't t
 
 [Hansard](https://hansard.parliament.uk/Commons/1973-03-21/debates/ceabc242-402d-4781-8981-845acc8b9951/ProvisionalDrivingLicences) dates the Swansea launch to March 1973. [Gareth Bunn’s oral history](https://archivesit.org.uk/wp-content/uploads/2019/05/Gareth-Bunn-Full-Interview-Transcript.pdf#page=9) describes the ICL System 4 installation. I haven't found the original source code or specification to confirm exactly how the routine worked in 1973.
 
+## Step through the program
+
+[Run the System 4 demonstration](https://abedegno.github.io/gb-licence-check/emulator.html). Press **Step** to execute the highlighted instruction, **Run** to watch the loop or **Finish** to jump to the result. **Back** replays from the start to the previous instruction.
+
+Watch R4 and R5 as the program reads each byte. After the loop and one final addition, R5 holds 26,552 for the example above. The last division leaves 6 in R8 and 5 in R9. The program uses these as offsets into the alphabet at hexadecimal address 0120 and writes G and F to 0140 and 0141.
+
+I wrote a new routine for this demonstration. The [Computer Conservation Society](https://www.computerconservationsociety.org/resurrection/res98.htm) describes how closely System 4 Usercode followed the ordinary IBM System/360 instruction set. I used [System/360 opcodes and notation](https://ibmhursleymuseum.org/the-ibm-system-360-instruction-set-presented-as-a-periodic-system/) where the original Swansea listing is unavailable.
+
+The [TypeScript emulator](src/machine.ts) loads the program into 4 KiB of memory, fetches and decodes instructions and operates on 16 registers. It implements the eight instructions used here. Execution stops at the end of the routine. It omits the operating system, peripherals, interrupts and hardware timings. The tests compare the emulated output with the TypeScript calculator across all 523 check values.
+
 ## Publishing
 
 GitHub Pages serves the committed docs directory on main. Run `npm run build` after editing TypeScript and commit the generated JavaScript alongside its source.
