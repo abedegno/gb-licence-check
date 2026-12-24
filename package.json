@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && node version-emulator.mjs",
     "test": "npm run build && node --test test.mjs",
     "example": "npm run build && node docs/example.js"
   },
