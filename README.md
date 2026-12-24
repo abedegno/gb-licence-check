@@ -104,7 +104,11 @@ I wrote a new routine for this demonstration. The [Computer Conservation Society
 
 The [TypeScript emulator](src/machine.ts) loads the program into 4 KiB of memory, fetches and decodes instructions and operates on 16 registers. It implements the eight instructions used here. Execution stops at the end of the routine. It omits the operating system, peripherals, interrupts and hardware timings. The tests compare the emulated output with the TypeScript calculator across all 523 check values.
 
-[Instruction checks and manual references](VERIFICATION.md)
+The [Usercode assembler](src/usercode.ts) reproduces the demonstration byte for byte. It also assembles the complete Edinburgh MINPERM listing. The emulator runs its string, array, integer formatting and linkage routines. The reconstructed IMP compiler subset runs [Hello, Swansea!](examples/hello.imp) and [a loop that sums the first ten squares](examples/squares.imp) through MINPERM.
+
+[Compile and run the IMP example](https://abedegno.github.io/gb-licence-check/imp.html). Edit the source, use **Compile** to load it for stepping or **Compile & run** to go straight to the answer. The instruction trace follows calls into MINPERM.
+
+I wrote the [checksum in IMP](examples/checksum.imp) to see how it would run on this machine. The compiled program reads the 14 characters, translates them to EBCDIC and calculates both letters. It printed `GF` for `EXAMP002290QZ9` and agreed with the TypeScript calculator across all 523 possible remainders. See [how to run it](VERIFICATION.md#running-the-checksum-in-imp).
 
 ## Publishing
 
