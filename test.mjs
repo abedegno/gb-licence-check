@@ -674,3 +674,24 @@ test('IMP 9/18 compiles edits, preserves registers across PRINTTEXT and rejects 
   assert.equal(run(examples.squares.replace('1,1,10','1,1,3')),'Sum of squares = 14');
   assert.throws(()=>compile918('%begin\nbad\n%endofprogram'),/FAULT|SYNTAX|UNDECLARED/);
 });
+
+import { rebuild918 } from './docs/imp-self.js';
+
+test('Browser rebuild verifies the archive and executes the next generation', async () => {
+  const source = readFileSync(new URL('docs/imp918s.txt',import.meta.url));
+  await assert.rejects(rebuild918(source.subarray(1),async()=>{}), /digest mismatch/);
+  let last = 0;
+  const next = await rebuild918(source,async steps=>{
+    assert.ok(steps>last);
+    last = steps;
+  });
+  assert.ok(last>0 && last<next.steps);
+  assert.equal(next.steps,47970532);
+  assert.equal(next.count,9024);
+  assert.equal(next.hash,'ee7be27f5bb2d98963dc2b7abc261b29f4c0b5774746e2c8936a6291a3f47915');
+  assert.deepEqual(next.sizes,[102080,1256,0,7184,1528,112048]);
+  assert.equal(next.links.length,87);
+  const checksum = compile918(examples.checksum,next);
+  assert.equal(finish918(checksum,'EXAMP002290QZ9').output,'GF');
+  assert.equal(finish918(compile918(examples.squares,next)).output,'Sum of squares = 385');
+});

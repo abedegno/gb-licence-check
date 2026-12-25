@@ -108,6 +108,8 @@ The [Usercode assembler](src/usercode.ts) reproduces the demonstration byte for 
 
 [Compile and run the IMP example](https://abedegno.github.io/gb-licence-check/imp.html). Edit the source, use **Compile** to load it for stepping or **Compile & run** to go straight to the answer. The default compiler is Edinburgh’s IMP 9/18, compiled by itself. Your browser emulates the compiler, then runs the program it produced in a fresh System 4 machine. You can also select the earlier subset for comparison.
 
+Choose **Compile IMP with itself** to rebuild the compiler in your browser. The emulator checks all five sections byte for byte, along with the entry point and 87 link records. Once they match, the editor switches to the new compiler. Press **Compile & run** to run the example with your build.
+
 I wrote the [checksum in IMP](examples/checksum.imp) to see how it would run on this machine. The compiled program reads the 14 characters, translates them to EBCDIC and calculates both letters. It printed `GF` for `EXAMP002290QZ9` and agreed with the TypeScript calculator across all 523 possible remainders. See [how to run it](VERIFICATION.md#running-the-checksum-in-imp).
 
 ## Publishing
