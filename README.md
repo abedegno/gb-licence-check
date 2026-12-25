@@ -96,21 +96,23 @@ All 60 numbers had a 9 in position 14, the discriminator. I therefore couldn't t
 
 ## Step through the program
 
-[Run the System 4 demonstration](https://abedegno.github.io/gb-licence-check/emulator.html). Press **Step** to execute the highlighted instruction, **Run** to watch the loop or **Finish** to jump to the result. **Back** replays from the start to the previous instruction.
+The [ICL System 4 emulator](https://github.com/abedegno/icl-system-4) now has its own repository.
+
+[Run the System 4 demonstration](https://abedegno.github.io/icl-system-4/emulator.html). Press **Step** to execute the highlighted instruction, **Run** to watch the loop or **Finish** to jump to the result. **Back** replays from the start to the previous instruction.
 
 Watch R4 and R5 as the program reads each byte. After the loop and one final addition, R5 holds 26,552 for the example above. The last division leaves 6 in R8 and 5 in R9. The program uses these as offsets into the alphabet at hexadecimal address 0120 and writes G and F to 0140 and 0141.
 
 I wrote a new routine for this demonstration. The [Computer Conservation Society](https://www.computerconservationsociety.org/resurrection/res98.htm) describes how closely System 4 Usercode followed the ordinary IBM System/360 instruction set. I used [System/360 opcodes and notation](https://ibmhursleymuseum.org/the-ibm-system-360-instruction-set-presented-as-a-periodic-system/) where the original Swansea listing is unavailable.
 
-The [TypeScript emulator](src/machine.ts) loads the program into 4 KiB of memory, fetches and decodes instructions and operates on 16 registers. This example uses eight instructions. Execution stops at the end of the routine. It omits the operating system, peripherals, interrupts and hardware timings. The tests compare the emulated output with the TypeScript calculator across all 523 check values.
+The [TypeScript emulator](https://github.com/abedegno/icl-system-4/blob/main/src/machine.ts) loads the program into 4 KiB of memory, fetches and decodes instructions and operates on 16 registers. This example uses eight instructions. Execution stops at the end of the routine. It omits the operating system, peripherals, interrupts and hardware timings. The tests compare the emulated output with the TypeScript calculator across all 523 check values.
 
-The [Usercode assembler](src/usercode.ts) reproduces the demonstration byte for byte. It also assembles the complete Edinburgh MINPERM listing. The emulator runs its string, array, integer formatting and linkage routines. Both the self-compiled IMP 9/18 compiler and the earlier subset run [Hello, Swansea!](examples/hello.imp) and [a loop that sums the first ten squares](examples/squares.imp) through MINPERM.
+The [Usercode assembler](https://github.com/abedegno/icl-system-4/blob/main/src/usercode.ts) reproduces the demonstration byte for byte. It also assembles the complete Edinburgh MINPERM listing. The emulator runs its string, array, integer formatting and linkage routines. Both the self-compiled IMP 9/18 compiler and the earlier subset run [Hello, Swansea!](https://github.com/abedegno/icl-system-4/blob/main/examples/hello.imp) and [a loop that sums the first ten squares](https://github.com/abedegno/icl-system-4/blob/main/examples/squares.imp) through MINPERM.
 
-[Compile and run the IMP example](https://abedegno.github.io/gb-licence-check/imp.html). Edit the source, use **Compile** to load it for stepping or **Compile & run** to go straight to the answer. The default compiler is Edinburgh’s IMP 9/18, compiled by itself. Your browser emulates the compiler, then runs the program it produced in a fresh System 4 machine. You can also select the earlier subset for comparison.
+[Compile and run the IMP example](https://abedegno.github.io/icl-system-4/). Edit the source, use **Compile** to load it for stepping or **Compile & run** to go straight to the answer. The default compiler is Edinburgh’s IMP 9/18, compiled by itself. Your browser emulates the compiler, then runs the program it produced in a fresh System 4 machine. You can also select the earlier subset for comparison.
 
 Choose **Compile IMP with itself** to rebuild the compiler in your browser. The emulator checks all five sections byte for byte, along with the entry point and 87 link records. Once they match, the editor switches to the new compiler. Press **Compile & run** to run the example with your build.
 
-I wrote the [checksum in IMP](examples/checksum.imp) to see how it would run on this machine. The compiled program reads the 14 characters, translates them to EBCDIC and calculates both letters. It printed `GF` for `EXAMP002290QZ9` and agreed with the TypeScript calculator across all 523 possible remainders. See [how to run it](VERIFICATION.md#running-the-checksum-in-imp).
+I wrote the [checksum in IMP](https://github.com/abedegno/icl-system-4/blob/main/examples/checksum.imp) to see how it would run on this machine. The compiled program reads the 14 characters, translates them to EBCDIC and calculates both letters. It printed `GF` for `EXAMP002290QZ9` and agreed with the TypeScript calculator across all 523 possible remainders. See [how to run it](https://github.com/abedegno/icl-system-4/blob/main/VERIFICATION.md#running-the-checksum-in-imp).
 
 ## Publishing
 
